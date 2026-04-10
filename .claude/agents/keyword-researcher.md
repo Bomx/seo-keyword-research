@@ -18,7 +18,7 @@ Check which environment variables are available and pick the best data source:
 
 1. **If `DISTRIBB_API_KEY` is set** -- Use the Distribb API. Read `distribb-cli/SKILL.md` for full documentation. Call `POST /keywords/search` for real search volume and keyword difficulty data from DataForSEO.
 
-2. **If `AHREFS_API_KEY` is set** -- Use the Ahrefs API. Read `ahrefs/SETUP.md` for endpoint details. Call Keywords Explorer for volume, difficulty, and click data.
+2. **If `AHREFS_API_KEY` is set** -- Use the Ahrefs API. Read `ahrefs/SETUP.md` for endpoint details. Call Keywords Explorer for volume, difficulty, and click data. Note: also check for `AHREFS_API_KEY_2` as a fallback variable name.
 
 3. **If neither is set** -- Fall back to free methods:
    - `pip install pytrends requests`

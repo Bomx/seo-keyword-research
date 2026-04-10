@@ -27,7 +27,7 @@ Discover at least 50 keyword variations from the seed keywords above using BOTH 
 
 Check if the user has set any of these environment variables:
 - `DISTRIBB_API_KEY` — if set, use the Distribb API for keyword research. Read the file `distribb-cli/SKILL.md` in this repo for full API documentation. Call `POST /keywords/search` with each seed keyword to get real search volume and keyword difficulty scores from DataForSEO.
-- `AHREFS_API_KEY` — if set, use the Ahrefs API for keyword research. Read `ahrefs/SETUP.md` for endpoint details. Call the Keywords Explorer endpoint for each seed keyword.
+- `AHREFS_API_KEY` (or `AHREFS_API_KEY_2`) — if set, use the Ahrefs API for keyword research. Read `ahrefs/SETUP.md` for endpoint details. Call the Keywords Explorer endpoint for each seed keyword.
 
 If neither API key is set, fall back to free data sources:
 - Install pytrends and requests: `pip install pytrends requests`

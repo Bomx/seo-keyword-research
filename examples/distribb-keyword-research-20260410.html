@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEO Keyword Research — Distribb</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { font-family:system-ui,-apple-system,sans-serif; background:#f8fafc; color:#1e293b; line-height:1.5 }
+  .container { max-width:1200px; margin:0 auto; padding:20px }
+
+  /* Header */
+  .header { background:linear-gradient(135deg,#0f172a,#1e3a5f); color:white; padding:32px; border-radius:12px; margin-bottom:24px }
+  .header h1 { font-size:28px; margin-bottom:8px }
+  .header p { opacity:0.8; margin-bottom:16px }
+  .stats { display:flex; gap:16px; flex-wrap:wrap }
+  .stat { background:rgba(255,255,255,0.1); border-radius:8px; padding:12px 20px; text-align:center }
+  .stat-num { font-size:28px; font-weight:700 }
+  .stat-label { font-size:12px; opacity:0.8; text-transform:uppercase; letter-spacing:0.05em }
+  .stat-buy { border-left:3px solid #059669 }
+  .stat-compare { border-left:3px solid #d97706 }
+  .stat-learn { border-left:3px solid #2563eb }
+
+  /* Sections */
+  .section { background:white; border:1px solid #e2e8f0; border-radius:12px; margin-bottom:20px; overflow:hidden }
+  .section-header { padding:16px 20px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; cursor:pointer; user-select:none }
+  .section-header h2 { font-size:18px }
+  .section-body { padding:20px }
+  .toggle { font-size:20px; color:#64748b }
+
+  /* Table */
+  .table-controls { display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap }
+  .search-box { padding:8px 12px; border:1px solid #e2e8f0; border-radius:8px; font-size:14px; flex:1; min-width:200px }
+  .filter-btn { padding:8px 16px; border:1px solid #e2e8f0; border-radius:8px; font-size:13px; cursor:pointer; background:white; transition:all 0.15s }
+  .filter-btn.active { background:#0f172a; color:white; border-color:#0f172a }
+  .filter-btn:hover:not(.active) { background:#f1f5f9 }
+  table { width:100%; border-collapse:collapse; font-size:14px }
+  th { text-align:left; padding:10px 12px; background:#f8fafc; border-bottom:2px solid #e2e8f0; font-weight:600; cursor:pointer; white-space:nowrap }
+  th:hover { background:#f1f5f9 }
+  td { padding:10px 12px; border-bottom:1px solid #f1f5f9; }
+  tr:hover { background:#fafbff }
+  .kw-cell { font-weight:500 }
+  .num { text-align:right; font-variant-numeric:tabular-nums }
+  .small-text { font-size:12px; color:#64748b }
+
+  /* Badges & Pills */
+  .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; color:white; white-space:nowrap }
+  .score-badge { background:#f1f5f9; color:#475569; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600 }
+  .cluster-tag { background:#ede9fe; color:#7c3aed; padding:3px 10px; border-radius:20px; font-size:12px }
+  .pill { display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; margin:2px 2px 2px 0 }
+
+  /* Cards */
+  .cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:16px }
+  .card { border:1px solid #e2e8f0; border-radius:10px; padding:16px; background:#fafbff }
+  .card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; gap:8px }
+  .card h3 { font-size:15px; font-weight:700 }
+  .card-meta { font-size:12px; color:#64748b; margin-top:3px }
+  .article-title { font-size:13px; margin:10px 0 6px; color:#1e293b }
+  .primary-kw { font-size:12px; color:#64748b; margin-bottom:8px }
+  .primary-kw code { background:#f1f5f9; padding:2px 6px; border-radius:4px; color:#0f172a }
+  .pills { margin-top:8px }
+
+  /* Calendar */
+  .calendar-table td:first-child { white-space:nowrap }
+
+  /* Quick Wins */
+  .qw-grid { display:grid; gap:12px }
+  .qw-item { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:14px 16px }
+  .qw-kw { font-size:16px; font-weight:700; margin-bottom:6px; color:#064e3b }
+  .qw-meta { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+
+  /* Buttons */
+  .btn { display:inline-block; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; border:none; transition:all 0.15s }
+  .btn-primary { background:#0f172a; color:white }
+  .btn-primary:hover { background:#1e293b }
+
+  /* Footer */
+  .footer { text-align:center; color:#94a3b8; font-size:13px; padding:20px }
+
+  @media (max-width:768px) {
+    .cards-grid { grid-template-columns:1fr }
+    .stats { gap:8px }
+    .stat { flex:1; min-width:100px }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- Header -->
+<div class="header">
+  <h1>🔍 SEO Keyword Research — Distribb</h1>
+  <p>AI-powered SEO platform that automates keyword research, content writing, backlink exchange, CMS publishing, and social media repurposing.</p>
+  <p style="font-size:13px;opacity:0.6">Generated: April 10, 2026 · Data source: Google Autocomplete + Google Trends (free tier) · https://distribb.io</p>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num">60</div>
+      <div class="stat-label">Total Keywords</div>
+    </div>
+    <div class="stat stat-buy">
+      <div class="stat-num" style="color:#4ade80">35</div>
+      <div class="stat-label">BUY Intent</div>
+    </div>
+    <div class="stat stat-compare">
+      <div class="stat-num" style="color:#fbbf24">12</div>
+      <div class="stat-label">COMPARE Intent</div>
+    </div>
+    <div class="stat stat-learn">
+      <div class="stat-num" style="color:#60a5fa">13</div>
+      <div class="stat-label">LEARN Intent</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Content Clusters</div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Wins -->
+<div class="section">
+  <div class="section-header" onclick="toggle('qw')">
+    <h2>⚡ Quick Wins — Top 5 High-Intent, Low-Competition Keywords</h2>
+    <span class="toggle" id="toggle-qw">▼</span>
+  </div>
+  <div class="section-body" id="body-qw">
+    <div class="qw-grid">
+        <div class="qw-item">
+          <div class="qw-kw">ai content writing course in hyderabad</div>
+          <div class="qw-meta">
+            <span class="badge" style="background:#059669">BUY</span>
+            <span class="score-badge">Score: 85</span>
+            <span class="cluster-tag">AI Content Writing</span>
+          </div>
+        </div>
+        <div class="qw-item">
+          <div class="qw-kw">how long do backlinks take to get indexed</div>
+          <div class="qw-meta">
+            <span class="badge" style="background:#059669">BUY</span>
+            <span class="score-badge">Score: 85</span>
+            <span class="cluster-tag">Backlink Building</span>
+          </div>
+        </div>
+        <div class="qw-item">
+          <div class="qw-kw">ai content writer amazon salary in india</div>
+          <div class="qw-meta">
+            <span class="badge" style="background:#059669">BUY</span>
+            <span class="score-badge">Score: 85</span>
+            <span class="cluster-tag">AI Content Writing</span>
+          </div>
+        </div>
+        <div class="qw-item">
+          <div class="qw-kw">automated seo plugin in india</div>
+          <div class="qw-meta">
+            <span class="badge" style="background:#059669">BUY</span>
+            <span class="score-badge">Score: 85</span>
+            <span class="cluster-tag">SEO Automation</span>
+          </div>
+        </div>
+        <div class="qw-item">
+          <div class="qw-kw">ai content to human writing</div>
+          <div class="qw-meta">
+            <span class="badge" style="background:#059669">BUY</span>
+            <span class="score-badge">Score: 85</span>
+            <span class="cluster-tag">AI Content Writing</span>
+          </div>
+        </div></div>
+  </div>
+</div>
+
+<!-- Keyword Table -->
+<div class="section">
+  <div class="section-header" onclick="toggle('table')">
+    <h2>📊 Keyword Table (60 keywords)</h2>
+    <span class="toggle" id="toggle-table">▼</span>
+  </div>
+  <div class="section-body" id="body-table">
+    <div class="table-controls">
+      <input class="search-box" type="text" id="kw-search" placeholder="Search keywords..." oninput="filterTable()">
+      <button class="filter-btn active" onclick="setFilter('ALL', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('BUY', this)" style="border-color:#059669;color:#059669">BUY</button>
+      <button class="filter-btn" onclick="setFilter('COMPARE', this)" style="border-color:#d97706;color:#d97706">COMPARE</button>
+      <button class="filter-btn" onclick="setFilter('LEARN', this)" style="border-color:#2563eb;color:#2563eb">LEARN</button>
+      <button class="btn btn-primary" onclick="downloadCSV()">⬇ Download CSV</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table id="kw-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">Keyword ↕</th>
+            <th onclick="sortTable(1)">Intent ↕</th>
+            <th onclick="sortTable(2)" style="text-align:right">Score ↕</th>
+            <th onclick="sortTable(3)" style="text-align:right">Trends ↕</th>
+            <th onclick="sortTable(4)">Cluster ↕</th>
+          </tr>
+        </thead>
+        <tbody id="kw-tbody">
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writing course in hyderabad</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">how long do backlinks take to get indexed</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer amazon salary in india</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">automated seo plugin in india</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>SEO Automation</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content to human writing</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer jobs amazon</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writing course free with certificate</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content creation tools 2025</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writing jobs work from home</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer without login</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writing tools free</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">automated seo plugin in ghaziabad</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>SEO Automation</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content to human writer</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">automated seo plugin in delhi</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>SEO Automation</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">popular ai content writing tools</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer dataannotation remote</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer work from home</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer amazon job description</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">convert ai content into human writing</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer mod apk</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">automated seo plugin in chennai</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>SEO Automation</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer without plagiarism</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer job uk</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer jobs from home</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer job meaning</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer part time jobs</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer jobs linkedin</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer jobs near me</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">writecream ai content writer mod apk</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer jobs reddit</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer no sign up</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer what is it</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer freelance jobs</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writing free course</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="BUY">
+          <td class="kw-cell">ai content writer interview questions</td>
+          <td><span class="badge" style="background:#059669">BUY</span></td>
+          <td class="num">85</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="COMPARE">
+          <td class="kw-cell">ai content writer for seo</td>
+          <td><span class="badge" style="background:#d97706">COMPARE</span></td>
+          <td class="num">75</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="COMPARE">
+          <td class="kw-cell">ai content writer for social media</td>
+          <td><span class="badge" style="background:#d97706">COMPARE</span></td>
+          <td class="num">75</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="COMPARE">
+          <td class="kw-cell">ai content writing for website</td>
+          <td><span class="badge" style="background:#d97706">COMPARE</span></td>
+          <td class="num">75</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="COMPARE">
+          <td class="kw-cell">ai content writer for blog</td>
+          <td><span class="badge" style="background:#d97706">COMPARE</span></td>
+          <td class="num">75</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="COMPARE">
+          <td class="kw-cell">ai content writer for website</td>
+          <td><span class="badge" style="background:#d97706">COMPARE</span></td>
+          <td class="num">75</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="COMPARE">
+          <td class="kw-cell">ai content writer video editor jobs</td>
+          <td><span class="badge" style="background:#d97706">COMPARE</span></td>
+          <td class="num">75</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="COMPARE">
+          <td class="kw-cell">ai content detector by writer com</td>
+          <td><span class="badge" style="background:#d97706">COMPARE</span></td>
+          <td class="num">75</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="COMPARE">
+          <td class="kw-cell">ai content writer for free</td>
+          <td><span class="badge" style="background:#d97706">COMPARE</span></td>
+          <td class="num">75</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="COMPARE">
+          <td class="kw-cell">ai seo tools for website</td>
+          <td><span class="badge" style="background:#d97706">COMPARE</span></td>
+          <td class="num">75</td>
+          <td class="num">—</td>
+          <td>AI SEO Tools & Software</td>
+        </tr>
+        <tr data-intent="COMPARE">
+          <td class="kw-cell">ai content creation tools for social media</td>
+          <td><span class="badge" style="background:#d97706">COMPARE</span></td>
+          <td class="num">75</td>
+          <td class="num">—</td>
+          <td>AI Content Writing</td>
+        </tr>
+        <tr data-intent="COMPARE">
+          <td class="kw-cell">ai seo tools for marketing agencies</td>
+          <td><span class="badge" style="background:#d97706">COMPARE</span></td>
+          <td class="num">75</td>
+          <td class="num">—</td>
+          <td>AI SEO Tools & Software</td>
+        </tr>
+        <tr data-intent="COMPARE">
+          <td class="kw-cell">ai seo vs human seo</td>
+          <td><span class="badge" style="background:#d97706">COMPARE</span></td>
+          <td class="num">75</td>
+          <td class="num">—</td>
+          <td>AI SEO Tools & Software</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to create website backlinks</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to create backlinks in off page seo</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to get website backlinks</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to get backlinks from reddit</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to get backlinks to website</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to get quality backlinks for free</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to get wikipedia backlinks</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to create backlinks in apple notes</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to create backlinks on quora</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to get backlinks on your website</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to create backlinks in obsidian</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to get gov backlinks</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr>
+        <tr data-intent="LEARN">
+          <td class="kw-cell">how to get good backlinks</td>
+          <td><span class="badge" style="background:#2563eb">LEARN</span></td>
+          <td class="num">61</td>
+          <td class="num">—</td>
+          <td>Backlink Building</td>
+        </tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Content Clusters -->
+<div class="section">
+  <div class="section-header" onclick="toggle('clusters')">
+    <h2>🗂 Content Clusters (4 themes)</h2>
+    <span class="toggle" id="toggle-clusters">▼</span>
+  </div>
+  <div class="section-body" id="body-clusters">
+    <div class="cards-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>SEO Automation</h3>
+              <div class="card-meta">4 keywords · avg score 85 · How-To Guide</div>
+            </div>
+            <span class="badge" style="background:#dc2626">Critical</span>
+          </div>
+          <p class="article-title">📝 <strong>How to Automate SEO in 2026: The Complete Step-by-Step Guide</strong></p>
+          <p class="primary-kw">Primary keyword: <code>automated seo plugin in india</code></p>
+          <div class="pills"><span class="pill" style="background:#05966922;color:#059669;border:1px solid #05966944">automated seo plugin in india</span> <span class="pill" style="background:#05966922;color:#059669;border:1px solid #05966944">automated seo plugin in ghaziabad</span> <span class="pill" style="background:#05966922;color:#059669;border:1px solid #05966944">automated seo plugin in delhi</span> <span class="pill" style="background:#05966922;color:#059669;border:1px solid #05966944">automated seo plugin in chennai</span></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>AI Content Writing</h3>
+              <div class="card-meta">39 keywords · avg score 83 · Ultimate Guide</div>
+            </div>
+            <span class="badge" style="background:#dc2626">Critical</span>
+          </div>
+          <p class="article-title">📝 <strong>AI Content Writing for SEO: How to Generate Articles That Rank</strong></p>
+          <p class="primary-kw">Primary keyword: <code>ai content writing course in hyderabad</code></p>
+          <div class="pills"><span class="pill" style="background:#05966922;color:#059669;border:1px solid #05966944">ai content writing course in hyderabad</span> <span class="pill" style="background:#05966922;color:#059669;border:1px solid #05966944">ai content writer amazon salary in india</span> <span class="pill" style="background:#05966922;color:#059669;border:1px solid #05966944">ai content to human writing</span> <span class="pill" style="background:#05966922;color:#059669;border:1px solid #05966944">ai content writer jobs amazon</span> <span class="pill" style="background:#05966922;color:#059669;border:1px solid #05966944">ai content writing course free with certificate</span> <span class="pill" style="background:#05966922;color:#059669;border:1px solid #05966944">ai content creation tools 2025</span></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>AI SEO Tools & Software</h3>
+              <div class="card-meta">3 keywords · avg score 75 · Listicle</div>
+            </div>
+            <span class="badge" style="background:#dc2626">Critical</span>
+          </div>
+          <p class="article-title">📝 <strong>Best AI SEO Software in 2026: Tools That Actually Grow Organic Traffic</strong></p>
+          <p class="primary-kw">Primary keyword: <code>ai seo tools for website</code></p>
+          <div class="pills"><span class="pill" style="background:#d9770622;color:#d97706;border:1px solid #d9770644">ai seo tools for website</span> <span class="pill" style="background:#d9770622;color:#d97706;border:1px solid #d9770644">ai seo tools for marketing agencies</span> <span class="pill" style="background:#d9770622;color:#d97706;border:1px solid #d9770644">ai seo vs human seo</span></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Backlink Building</h3>
+              <div class="card-meta">14 keywords · avg score 63 · How-To Guide</div>
+            </div>
+            <span class="badge" style="background:#d97706">High</span>
+          </div>
+          <p class="article-title">📝 <strong>How to Get High-DR Backlinks in 2026 (Without Cold Outreach)</strong></p>
+          <p class="primary-kw">Primary keyword: <code>how long do backlinks take to get indexed</code></p>
+          <div class="pills"><span class="pill" style="background:#05966922;color:#059669;border:1px solid #05966944">how long do backlinks take to get indexed</span> <span class="pill" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb44">how to create website backlinks</span> <span class="pill" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb44">how to create backlinks in off page seo</span> <span class="pill" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb44">how to get website backlinks</span> <span class="pill" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb44">how to get backlinks from reddit</span> <span class="pill" style="background:#2563eb22;color:#2563eb;border:1px solid #2563eb44">how to get backlinks to website</span></div>
+        </div></div>
+  </div>
+</div>
+
+<!-- 30-Day Calendar -->
+<div class="section">
+  <div class="section-header" onclick="toggle('cal')">
+    <h2>📅 30-Day Content Calendar</h2>
+    <span class="toggle" id="toggle-cal">▼</span>
+  </div>
+  <div class="section-body" id="body-cal">
+    <div style="overflow-x:auto">
+      <table class="calendar-table">
+        <thead>
+          <tr>
+            <th>Publish Date</th>
+            <th>Article Title</th>
+            <th>Primary Keyword</th>
+            <th>Secondary Keywords</th>
+            <th>Format</th>
+            <th>Word Count</th>
+            <th>Priority</th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td><strong>Apr 14, 2026</strong></td>
+          <td>How to Automate SEO in 2026: The Complete Step-by-Step Guide</td>
+          <td><code>automated seo plugin in india</code></td>
+          <td class="small-text">automated seo plugin in ghaziabad, automated seo plugin in delhi, automated seo plugin in chennai</td>
+          <td>How-To Guide</td>
+          <td>1,800</td>
+          <td><span class="badge" style="background:#dc2626">Critical</span></td>
+        </tr>
+        <tr>
+          <td><strong>Apr 17, 2026</strong></td>
+          <td>AI Content Writing for SEO: How to Generate Articles That Rank</td>
+          <td><code>ai content writing course in hyderabad</code></td>
+          <td class="small-text">ai content writer amazon salary in india, ai content to human writing, ai content writer jobs amazon</td>
+          <td>Ultimate Guide</td>
+          <td>2,500</td>
+          <td><span class="badge" style="background:#dc2626">Critical</span></td>
+        </tr>
+        <tr>
+          <td><strong>Apr 21, 2026</strong></td>
+          <td>Best AI SEO Software in 2026: Tools That Actually Grow Organic Traffic</td>
+          <td><code>ai seo tools for website</code></td>
+          <td class="small-text">ai seo tools for marketing agencies, ai seo vs human seo</td>
+          <td>Listicle</td>
+          <td>1,800</td>
+          <td><span class="badge" style="background:#dc2626">Critical</span></td>
+        </tr>
+        <tr>
+          <td><strong>Apr 24, 2026</strong></td>
+          <td>How to Get High-DR Backlinks in 2026 (Without Cold Outreach)</td>
+          <td><code>how long do backlinks take to get indexed</code></td>
+          <td class="small-text">how to create website backlinks, how to create backlinks in off page seo, how to get website backlinks</td>
+          <td>How-To Guide</td>
+          <td>1,800</td>
+          <td><span class="badge" style="background:#d97706">High</span></td>
+        </tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Built with the <a href="https://github.com/Bomx/seo-keyword-research" style="color:#2563eb">seo-keyword-research</a> prompt · Distribb · 2026</div>
+
+</div><!-- /container -->
+
+<script>
+  // Collapse/expand
+  function toggle(id) {
+    var body = document.getElementById('body-' + id);
+    var tog  = document.getElementById('toggle-' + id);
+    if (body.style.display === 'none') {
+      body.style.display = '';
+      tog.textContent = '▼';
+    } else {
+      body.style.display = 'none';
+      tog.textContent = '▶';
+    }
+  }
+
+  // Filter by intent
+  var currentFilter = 'ALL';
+  function setFilter(intent, btn) {
+    currentFilter = intent;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterTable();
+  }
+
+  function filterTable() {
+    var search = document.getElementById('kw-search').value.toLowerCase();
+    var rows = document.querySelectorAll('#kw-tbody tr');
+    rows.forEach(function(row) {
+      var intent = row.getAttribute('data-intent');
+      var text = row.textContent.toLowerCase();
+      var matchIntent = (currentFilter === 'ALL' || intent === currentFilter);
+      var matchSearch = (text.indexOf(search) !== -1);
+      row.style.display = (matchIntent && matchSearch) ? '' : 'none';
+    });
+  }
+
+  // Sort table
+  var sortDir = {};
+  function sortTable(col) {
+    var tbody = document.getElementById('kw-tbody');
+    var rows = Array.from(tbody.querySelectorAll('tr'));
+    var dir = sortDir[col] = !(sortDir[col]);
+    rows.sort(function(a, b) {
+      var A = a.cells[col].textContent.trim();
+      var B = b.cells[col].textContent.trim();
+      var numA = parseFloat(A), numB = parseFloat(B);
+      if (!isNaN(numA) && !isNaN(numB)) return dir ? numA - numB : numB - numA;
+      return dir ? A.localeCompare(B) : B.localeCompare(A);
+    });
+    rows.forEach(r => tbody.appendChild(r));
+  }
+
+  // CSV Download
+  var csvData = `keyword,intent,score,trends_score,cluster\nai content writing course in hyderabad,BUY,85,0,AI Content Writing\nhow long do backlinks take to get indexed,BUY,85,0,Backlink Building\nai content writer amazon salary in india,BUY,85,0,AI Content Writing\nautomated seo plugin in india,BUY,85,0,SEO Automation\nai content to human writing,BUY,85,0,AI Content Writing\nai content writer jobs amazon,BUY,85,0,AI Content Writing\nai content writing course free with certificate,BUY,85,0,AI Content Writing\nai content creation tools 2025,BUY,85,0,AI Content Writing\nai content writing jobs work from home,BUY,85,0,AI Content Writing\nai content writer without login,BUY,85,0,AI Content Writing\nai content writing tools free,BUY,85,0,AI Content Writing\nautomated seo plugin in ghaziabad,BUY,85,0,SEO Automation\nai content to human writer,BUY,85,0,AI Content Writing\nautomated seo plugin in delhi,BUY,85,0,SEO Automation\npopular ai content writing tools,BUY,85,0,AI Content Writing\nai content writer dataannotation remote,BUY,85,0,AI Content Writing\nai content writer work from home,BUY,85,0,AI Content Writing\nai content writer amazon job description,BUY,85,0,AI Content Writing\nconvert ai content into human writing,BUY,85,0,AI Content Writing\nai content writer mod apk,BUY,85,0,AI Content Writing\nautomated seo plugin in chennai,BUY,85,0,SEO Automation\nai content writer without plagiarism,BUY,85,0,AI Content Writing\nai content writer job uk,BUY,85,0,AI Content Writing\nai content writer jobs from home,BUY,85,0,AI Content Writing\nai content writer job meaning,BUY,85,0,AI Content Writing\nai content writer part time jobs,BUY,85,0,AI Content Writing\nai content writer jobs linkedin,BUY,85,0,AI Content Writing\nai content writer jobs near me,BUY,85,0,AI Content Writing\nwritecream ai content writer mod apk,BUY,85,0,AI Content Writing\nai content writer jobs reddit,BUY,85,0,AI Content Writing\nai content writer no sign up,BUY,85,0,AI Content Writing\nai content writer what is it,BUY,85,0,AI Content Writing\nai content writer freelance jobs,BUY,85,0,AI Content Writing\nai content writing free course,BUY,85,0,AI Content Writing\nai content writer interview questions,BUY,85,0,AI Content Writing\nai content writer for seo,COMPARE,75,0,AI Content Writing\nai content writer for social media,COMPARE,75,0,AI Content Writing\nai content writing for website,COMPARE,75,0,AI Content Writing\nai content writer for blog,COMPARE,75,0,AI Content Writing\nai content writer for website,COMPARE,75,0,AI Content Writing\nai content writer video editor jobs,COMPARE,75,0,AI Content Writing\nai content detector by writer com,COMPARE,75,0,AI Content Writing\nai content writer for free,COMPARE,75,0,AI Content Writing\nai seo tools for website,COMPARE,75,0,AI SEO Tools & Software\nai content creation tools for social media,COMPARE,75,0,AI Content Writing\nai seo tools for marketing agencies,COMPARE,75,0,AI SEO Tools & Software\nai seo vs human seo,COMPARE,75,0,AI SEO Tools & Software\nhow to create website backlinks,LEARN,61,0,Backlink Building\nhow to create backlinks in off page seo,LEARN,61,0,Backlink Building\nhow to get website backlinks,LEARN,61,0,Backlink Building\nhow to get backlinks from reddit,LEARN,61,0,Backlink Building\nhow to get backlinks to website,LEARN,61,0,Backlink Building\nhow to get quality backlinks for free,LEARN,61,0,Backlink Building\nhow to get wikipedia backlinks,LEARN,61,0,Backlink Building\nhow to create backlinks in apple notes,LEARN,61,0,Backlink Building\nhow to create backlinks on quora,LEARN,61,0,Backlink Building\nhow to get backlinks on your website,LEARN,61,0,Backlink Building\nhow to create backlinks in obsidian,LEARN,61,0,Backlink Building\nhow to get gov backlinks,LEARN,61,0,Backlink Building\nhow to get good backlinks,LEARN,61,0,Backlink Building\n`;
+  function downloadCSV() {
+    var blob = new Blob([csvData], {type: 'text/csv'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'distribb-keywords-20260410.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
