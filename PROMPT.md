@@ -37,6 +37,12 @@ If neither API key is set, fall back to free data sources:
 
 If an API key IS set, still supplement with Google Autocomplete to discover keywords the API might miss.
 
+**Google Search Console (optional but powerful):**
+- If `GSC_REFRESH_TOKEN` is set (along with `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`), read `google-search-console/SKILL.md` for full API docs.
+- Pull the top 50 queries from the last 28 days with clicks, impressions, CTR, and average position.
+- Use this data to: (1) validate keyword ideas against real traffic, (2) find quick wins — keywords at position 5-20 that could be pushed higher, (3) find content gaps — queries with high impressions but low CTR.
+- If `GSC_REFRESH_TOKEN` is not set, skip this step. It's optional but adds real performance data to the research.
+
 **Method B (if you cannot run code — claude.ai / web):**
 - Use your web search tool to research each seed keyword. Search for variations like "best [keyword]", "[keyword] tool", "[keyword] software", "[keyword] for [industry]", "[keyword] alternative", "how to [keyword]".
 - Search Reddit, Quora, and forums for questions people are asking about these topics — these reveal real buyer pain points.
@@ -120,6 +126,8 @@ Output a single, self-contained HTML file with embedded CSS. The dashboard shoul
 4. **30-DAY CALENDAR:** A week-by-week calendar view showing which articles to publish when. Each entry shows the title, primary keyword, content type, and priority badge.
 
 5. **QUICK WINS SECTION:** Highlight the top 5 keywords where competition is low and buying intent is high — these are the ones to write first.
+
+6. **GSC INSIGHTS (only if Google Search Console data is available):** Show current rankings with clicks, impressions, CTR, and position. Highlight quick wins (position 5-20 with decent impressions) and content gaps (high impressions, low CTR).
 
 Style the dashboard with:
 - Clean white background, subtle gray borders

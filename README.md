@@ -16,14 +16,15 @@ Works with **Claude Code** (terminal), **claude.ai** (web), or any LLM that can 
 git clone https://github.com/Bomx/seo-keyword-research.git
 cd seo-keyword-research
 
-# Pick ONE data source (or skip for free Google data):
-export DISTRIBB_API_KEY=your_key    # Real volume + difficulty ($49/mo, 3-day free trial)
-# OR
-export AHREFS_API_KEY=your_key      # Real volume + difficulty (requires Ahrefs subscription)
+# Set up your API keys (optional — skip for free Google data)
+cp .env.example .env
+# Edit .env and fill in your keys (the file is gitignored, your keys stay private)
 
 # Run it
 claude
 ```
+
+The `.env.example` file lists every supported key with instructions on where to get them. Copy it to `.env`, uncomment the lines you want, and Claude Code will automatically detect your data sources.
 
 Then tell Claude: "Read PROMPT.md and run the keyword research for my business."
 
@@ -42,15 +43,16 @@ The prompt in `PROMPT.md` is model-agnostic. Paste it into ChatGPT, Gemini, or a
 
 ---
 
-## Three Data Tiers
+## Data Sources
 
-| Tier | Data Source | What You Get | Cost |
-|------|-----------|--------------|------|
-| Free | Google Autocomplete + pytrends + web search | Keyword discovery, relative trends, intent classification | $0 |
-| Distribb API | DataForSEO via Distribb | Real search volume, keyword difficulty, 50+ keyword ideas per seed | $49/mo (3-day free trial) |
-| Ahrefs API | Ahrefs Keywords Explorer | Real search volume, keyword difficulty, CPC, global volume | $29-449/mo (Ahrefs subscription) |
+| Source | What You Get | Cost | Required |
+|--------|-------------|------|----------|
+| Free (Google Autocomplete + pytrends) | Keyword discovery, relative trends, intent classification | $0 | Default fallback |
+| Distribb API | Real search volume, keyword difficulty, 50+ keyword ideas per seed | $49/mo (3-day free trial) | Optional |
+| Ahrefs API | Real search volume, keyword difficulty, CPC, global volume | $29-449/mo | Optional |
+| Google Search Console | Your actual clicks, impressions, CTR, and ranking positions | Free (your own data) | Optional |
 
-The prompt automatically detects which API key you have set and picks the best data source. If no key is set, it falls back to free methods.
+The prompt automatically detects which API keys/tokens you have set and uses the best available sources. GSC can be combined with any other source — it adds your real ranking data on top of keyword discovery.
 
 ---
 
@@ -62,6 +64,7 @@ The prompt outputs a single HTML dashboard file with:
 - **Content clusters** grouping related keywords into article topics
 - **30-day content calendar** prioritized by buying intent
 - **Quick wins** highlighting the 5 best low-competition, high-intent keywords
+- **GSC insights** (if connected) showing your current rankings, quick wins, and content gaps
 - **CSV export** button to download the data
 
 ---
@@ -70,12 +73,13 @@ The prompt outputs a single HTML dashboard file with:
 
 ```
 seo-keyword-research/
-  PROMPT.md                          # The full prompt (copy-paste ready)
-  README.md                          # This file
-  .claude/agents/keyword-researcher.md  # Claude Code agent config
-  distribb-cli/SKILL.md              # Distribb API documentation
-  ahrefs/SETUP.md                    # Ahrefs API setup guide
-  examples/                          # Sample output
+  PROMPT.md                              # The full prompt (copy-paste ready)
+  README.md                              # This file
+  .claude/agents/keyword-researcher.md   # Claude Code agent config
+  distribb-cli/SKILL.md                  # Distribb API documentation
+  ahrefs/SETUP.md                        # Ahrefs API setup guide
+  google-search-console/SKILL.md         # GSC OAuth setup + API reference
+  examples/                              # Sample output
 ```
 
 ---
@@ -92,6 +96,10 @@ Distribb gives you keyword data plus a full SEO platform: automated article writ
 ## Get an Ahrefs API Key
 
 See `ahrefs/SETUP.md` for detailed setup instructions.
+
+## Connect Google Search Console (Free)
+
+See `google-search-console/SKILL.md` for setup instructions. Takes about 5 minutes. You create a Google Cloud project in "Testing" mode (no approval or verification needed), run a one-time auth script, and save the tokens. After that, the prompt pulls your actual ranking data automatically.
 
 ---
 
