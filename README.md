@@ -13,7 +13,7 @@ Works with **Claude Code** (terminal), **claude.ai** (web), or any LLM that can 
 ### Option 1: Claude Code (recommended)
 
 ```bash
-git clone https://github.com/distribb/seo-keyword-research.git
+git clone https://github.com/Bomx/seo-keyword-research.git
 cd seo-keyword-research
 
 # Pick ONE data source (or skip for free Google data):
